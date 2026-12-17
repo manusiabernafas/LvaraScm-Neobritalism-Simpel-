@@ -1,0 +1,6 @@
+{
+  "name": "LvarScm",
+  "description": "Aplikasi ERP Supply Chain Management (SCM) berbasis PWA dengan analitik rantai pasok, manajemen PO & vendor, serta export Excel/PDF dengan Custom Kop & Logo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

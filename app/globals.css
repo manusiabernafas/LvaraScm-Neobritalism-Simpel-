@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-display), sans-serif;
+  --font-mono: var(--font-mono), monospace;
+  --font-sans: var(--font-sans), sans-serif;
+  --color-main-backdrop: #0B4F6C;
+  --color-navbar: #0A0A0A;
+  --color-ticker-yellow: #FACC15;
+  --color-window-white: #FFFFFF;
+  --color-accent-cyan: #22D3EE;
+}
+
+@layer utilities {
+  .border-brutal {
+    border: 3px solid #0A0A0A;
+  }
+  .border-brutal-2 {
+    border: 2px solid #0A0A0A;
+  }
+  .shadow-brutal {
+    box-shadow: 6px 6px 0px #0A0A0A;
+  }
+  .shadow-brutal-sm {
+    box-shadow: 3px 3px 0px #0A0A0A;
+  }
+  .shadow-brutal-cyan {
+    box-shadow: 6px 6px 0px #22D3EE;
+  }
+  .shadow-brutal-yellow {
+    box-shadow: 6px 6px 0px #FACC15;
+  }
+}
+
+@keyframes lvar-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-lvar-marquee {
+  display: flex;
+  width: max-content;
+  animation: lvar-marquee 32s linear infinite;
+}
+
+.animate-lvar-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lvar-marquee {
+    animation: none;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "LvarScm — ERP Supply Chain Management",
+  "short_name": "LvarScm",
+  "description": "Aplikasi web ERP Supply Chain Management berbasis PWA dengan analitik rantai pasok, PO, vendor, serta export Excel & PDF berkop surat.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0A0A0A",
+  "background_color": "#0B4F6C",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
