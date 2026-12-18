@@ -701,6 +701,12 @@ export function LvarScmWorkspace() {
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <span>Database: SQLite (data/lvarscm.db)</span>
+            <a
+              href="/tampilan-asset"
+              className="font-semibold text-[#141416] hover:text-[#FF6B1A] underline"
+            >
+              Tampilan Asset
+            </a>
             <button
               type="button"
               onClick={handleExportExcel}
