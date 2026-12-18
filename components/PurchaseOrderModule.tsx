@@ -61,7 +61,6 @@ export function PurchaseOrderModule({
   const [delayModalPO, setDelayModalPO] = useState<PurchaseOrder | null>(null);
   const [delayReasonInput, setDelayReasonInput] = useState('');
 
-  // Form states for Create PO
   const activeSuppliers = suppliers.filter((s) => s.status !== 'Nonaktif');
   const [supplierId, setSupplierId] = useState(activeSuppliers[0]?.id || '');
   const [category, setCategory] = useState<SpendCategory>(
@@ -214,41 +213,49 @@ export function PurchaseOrderModule({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#FF6B1A]">
+            Pengadaan &amp; Penerimaan Gudang
+          </span>
+          <h1 className="font-pixel text-3xl font-bold text-[#141416] mt-0.5">
+            Purchase Order &amp; Goods Receipt
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreateModal(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] transition-colors shrink-0 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Buat PO Baru</span>
+        </button>
+      </div>
+
       <WindowFrame
-        title="PURCHASE_ORDERS_ERP.DB"
-        subtitle={`${filteredPOs.length} Transaksi · Batas Approval > Rp 50 Jt`}
-        headerRight={
-          <button
-            type="button"
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FACC15] border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Buat PO Baru</span>
-          </button>
-        }
+        title="Daftar Purchase Order"
+        subtitle={`${filteredPOs.length} Transaksi · Approval > Rp 50 Jt oleh Super Admin`}
       >
-        {/* Filters Bar */}
         <div className="space-y-4 mb-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5F66]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari No. PO, pemasok, resi, atau nama item..."
-                className="w-full pl-9 pr-3 py-2 border-2 border-[#0A0A0A] text-sm focus:outline-none focus:bg-[#22D3EE]/10"
+                className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm focus:outline-none focus:border-[#FF6B1A]"
               />
             </div>
 
-            <div className="font-mono text-xs text-slate-600">
-              Role Aktif:{' '}
-              <strong className="text-[#0A0A0A]">
+            <div className="text-xs text-[#5C5F66]">
+              Role aktif:{' '}
+              <strong className="text-[#141416]">
                 {currentUser.role === 'super_admin'
-                  ? 'SUPER ADMIN (Approval & Hapus Aktif)'
-                  : 'ADMIN SCM (Draf, Status & Goods Receipt)'}
+                  ? 'Super Admin (Approval & Hapus Aktif)'
+                  : 'Admin SCM (Draf, Status & Goods Receipt)'}
               </strong>
             </div>
           </div>
@@ -257,8 +264,10 @@ export function PurchaseOrderModule({
             <button
               type="button"
               onClick={() => setStageFilter('ALL')}
-              className={`px-3 py-1.5 border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase whitespace-nowrap shrink-0 cursor-pointer ${
-                stageFilter === 'ALL' ? 'bg-[#0A0A0A] text-[#FFFFFF]' : 'bg-[#FFFFFF] hover:bg-slate-100'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                stageFilter === 'ALL'
+                  ? 'bg-[#141416] text-[#FFFFFF]'
+                  : 'bg-[#FFF3EB] text-[#141416] hover:bg-[#FFA970]/40'
               }`}
             >
               Semua ({purchaseOrders.length})
@@ -268,10 +277,10 @@ export function PurchaseOrderModule({
                 key={stage}
                 type="button"
                 onClick={() => setStageFilter(stage)}
-                className={`px-3 py-1.5 border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   stageFilter === stage
-                    ? 'bg-[#FACC15] text-[#0A0A0A]'
-                    : 'bg-[#FFFFFF] hover:bg-slate-100'
+                    ? 'bg-[#FF6B1A] text-[#FFFFFF]'
+                    : 'bg-[#FAFAFC] border border-[#141416]/10 text-[#5C5F66] hover:text-[#141416]'
                 }`}
               >
                 {stage}
@@ -280,87 +289,88 @@ export function PurchaseOrderModule({
           </div>
         </div>
 
-        {/* PO Table */}
         {filteredPOs.length === 0 ? (
-          <div className="p-8 border-2 border-dashed border-[#0A0A0A] text-center space-y-3">
-            <p className="font-mono text-sm font-bold">Tidak ada Purchase Order yang sesuai filter.</p>
+          <div className="p-8 rounded-xl border border-dashed border-[#FF6B1A]/40 bg-[#FFF3EB]/40 text-center space-y-3">
+            <p className="text-sm font-semibold text-[#141416]">
+              Tidak ada Purchase Order yang sesuai filter.
+            </p>
             <button
               type="button"
               onClick={() => {
                 setSearch('');
                 setStageFilter('ALL');
               }}
-              className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] font-mono text-xs font-bold uppercase cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold cursor-pointer"
             >
               Reset Filter
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto border-2 border-[#0A0A0A]">
+          <div className="overflow-x-auto rounded-xl border border-[#141416]/10">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#0B4F6C] text-[#FFFFFF] font-mono text-xs uppercase border-b-2 border-[#0A0A0A]">
-                  <th className="p-3 whitespace-nowrap">Kode PO</th>
-                  <th className="p-3">Pemasok & Item</th>
-                  <th className="p-3 text-right whitespace-nowrap">Nilai Total</th>
-                  <th className="p-3 whitespace-nowrap">ETA & Ekspedisi</th>
-                  <th className="p-3 whitespace-nowrap">Status Pipeline</th>
-                  <th className="p-3 whitespace-nowrap">Approval</th>
-                  <th className="p-3 text-right whitespace-nowrap">Aksi</th>
+                <tr className="bg-[#FFF3EB] text-[#141416] text-xs font-bold border-b border-[#FF6B1A]/20">
+                  <th className="p-3.5 whitespace-nowrap">Kode PO</th>
+                  <th className="p-3.5">Pemasok &amp; Item</th>
+                  <th className="p-3.5 text-right whitespace-nowrap">Nilai Total</th>
+                  <th className="p-3.5 whitespace-nowrap">ETA &amp; Ekspedisi</th>
+                  <th className="p-3.5 whitespace-nowrap">Status Pipeline</th>
+                  <th className="p-3.5 whitespace-nowrap">Approval</th>
+                  <th className="p-3.5 text-right whitespace-nowrap">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-[#0A0A0A] text-sm">
+              <tbody className="divide-y divide-[#141416]/8 text-sm">
                 {filteredPOs.map((po) => (
                   <tr
                     key={po.id}
-                    className={`hover:bg-[#22D3EE]/10 ${
-                      po.isDelayed ? 'bg-[#FACC15]/15' : 'bg-[#FFFFFF]'
+                    className={`hover:bg-[#FFF3EB]/45 transition-colors ${
+                      po.isDelayed ? 'bg-[#FFF3EB]/70' : 'bg-[#FFFFFF]'
                     }`}
                   >
-                    <td className="p-3 align-top font-mono font-bold whitespace-nowrap">
-                      <div>{po.poNumber}</div>
-                      <div className="text-[11px] font-normal text-slate-600">
+                    <td className="p-3.5 align-top font-mono font-bold whitespace-nowrap">
+                      <div className="text-[#141416]">{po.poNumber}</div>
+                      <div className="text-[11px] font-sans font-normal text-[#5C5F66]">
                         {po.category}
                       </div>
                       {po.isDelayed && (
-                        <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#B45309] font-bold">
+                        <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#EA580C] font-sans font-bold">
                           <AlertTriangle className="w-3 h-3" />
-                          <span>TERLAMBAT</span>
+                          <span>Terlambat</span>
                         </div>
                       )}
                     </td>
 
-                    <td className="p-3 align-top min-w-[220px]">
-                      <div className="font-semibold text-[#0A0A0A]">{po.supplierName}</div>
-                      <div className="text-xs text-slate-600 mt-0.5">
+                    <td className="p-3.5 align-top min-w-[220px]">
+                      <div className="font-semibold text-[#141416]">{po.supplierName}</div>
+                      <div className="text-xs text-[#5C5F66] mt-0.5">
                         {po.items
                           .map((it) => `${it.name} (${it.qty} ${it.unit})`)
                           .join(', ')}
                       </div>
                       {po.delayReason && po.isDelayed && (
-                        <div className="mt-1 text-xs font-medium text-[#991B1B]">
+                        <div className="mt-1 text-xs font-medium text-[#EA580C]">
                           Kendala: {po.delayReason}
                         </div>
                       )}
                     </td>
 
-                    <td className="p-3 align-top text-right font-mono font-bold tabular-nums whitespace-nowrap">
+                    <td className="p-3.5 align-top text-right font-mono font-bold tabular-nums whitespace-nowrap">
                       {formatRupiah(po.totalAmount)}
                     </td>
 
-                    <td className="p-3 align-top whitespace-nowrap">
-                      <div className="font-mono text-xs font-bold">{formatDateID(po.eta)}</div>
-                      <div className="text-xs text-slate-600">{po.courier}</div>
-                      <div className="font-mono text-[11px] text-[#0B4F6C]">{po.trackingCode}</div>
+                    <td className="p-3.5 align-top whitespace-nowrap">
+                      <div className="font-mono text-xs font-semibold">{formatDateID(po.eta)}</div>
+                      <div className="text-xs text-[#5C5F66]">{po.courier}</div>
+                      <div className="font-mono text-[11px] text-[#FF6B1A]">{po.trackingCode}</div>
                     </td>
 
-                    <td className="p-3 align-top whitespace-nowrap">
+                    <td className="p-3.5 align-top whitespace-nowrap">
                       <select
                         aria-label={`Status pipeline ${po.poNumber}`}
                         value={po.status}
                         onChange={(e) => onUpdatePOStatus(po.id, e.target.value as POStatus)}
                         disabled={po.approvalStatus === 'Ditolak'}
-                        className="px-2 py-1 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-xs font-bold focus:outline-none cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-xs font-semibold focus:outline-none focus:border-[#FF6B1A] cursor-pointer disabled:opacity-50"
                       >
                         {PIPELINE_STAGES.map((st) => (
                           <option key={st} value={st}>
@@ -370,42 +380,42 @@ export function PurchaseOrderModule({
                       </select>
                     </td>
 
-                    <td className="p-3 align-top whitespace-nowrap">
+                    <td className="p-3.5 align-top whitespace-nowrap">
                       <div
-                        className={`font-mono text-xs font-bold ${
+                        className={`text-xs font-bold ${
                           po.approvalStatus === 'Menunggu Approval'
-                            ? 'text-[#B45309]'
+                            ? 'text-[#EA580C]'
                             : po.approvalStatus === 'Ditolak'
-                              ? 'text-[#DC2626]'
-                              : 'text-[#0B4F6C]'
+                              ? 'text-red-600'
+                              : 'text-[#141416]'
                         }`}
                       >
                         {po.approvalStatus}
                       </div>
                       {po.approvedBy && (
-                        <div className="text-[11px] text-slate-600">oleh {po.approvedBy}</div>
+                        <div className="text-[11px] text-[#5C5F66]">oleh {po.approvedBy}</div>
                       )}
                       {po.approvalStatus === 'Menunggu Approval' && (
-                        <div className="mt-1.5 flex items-center gap-1">
+                        <div className="mt-1.5 flex items-center gap-1.5">
                           {currentUser.role === 'super_admin' ? (
                             <>
                               <button
                                 type="button"
                                 onClick={() => onApprovePO(po.id)}
-                                className="px-2 py-0.5 bg-[#FACC15] border border-[#0A0A0A] font-mono text-[11px] font-bold hover:bg-[#22D3EE] cursor-pointer"
+                                className="px-2.5 py-1 rounded-md bg-[#FF6B1A] text-[#FFFFFF] text-[11px] font-semibold hover:bg-[#EA580C] cursor-pointer"
                               >
                                 Approve
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onRejectPO(po.id)}
-                                className="px-2 py-0.5 bg-[#FFFFFF] border border-[#0A0A0A] font-mono text-[11px] font-bold text-[#DC2626] hover:bg-red-50 cursor-pointer"
+                                className="px-2.5 py-1 rounded-md border border-[#141416]/15 bg-[#FFFFFF] text-[11px] font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
                               >
                                 Tolak
                               </button>
                             </>
                           ) : (
-                            <span className="font-mono text-[10px] text-slate-500">
+                            <span className="text-[11px] text-[#5C5F66]">
                               Perlu Super Admin
                             </span>
                           )}
@@ -413,13 +423,13 @@ export function PurchaseOrderModule({
                       )}
                     </td>
 
-                    <td className="p-3 align-top text-right whitespace-nowrap">
+                    <td className="p-3.5 align-top text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openReceiptModal(po)}
                           title="Catat Penerimaan Barang (Goods Receipt)"
-                          className="p-1.5 border-2 border-[#0A0A0A] bg-[#22D3EE] text-[#0A0A0A] hover:bg-[#FACC15] transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg bg-[#FFF3EB] text-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#FFFFFF] transition-colors cursor-pointer"
                         >
                           <PackageCheck className="w-4 h-4" />
                         </button>
@@ -429,7 +439,7 @@ export function PurchaseOrderModule({
                             type="button"
                             onClick={() => onToggleDelay(po.id, false, '')}
                             title="Tandai kendala selesai"
-                            className="p-1.5 border-2 border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] hover:bg-[#EA580C] transition-colors cursor-pointer"
                           >
                             <Check className="w-4 h-4" />
                           </button>
@@ -438,7 +448,7 @@ export function PurchaseOrderModule({
                             type="button"
                             onClick={() => openDelayModal(po)}
                             title="Laporkan keterlambatan / kendala"
-                            className="p-1.5 border-2 border-[#0A0A0A] bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#FACC15] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#141416]/12 bg-[#FFFFFF] text-[#5C5F66] hover:border-[#FF6B1A] hover:text-[#FF6B1A] transition-colors cursor-pointer"
                           >
                             <AlertTriangle className="w-4 h-4" />
                           </button>
@@ -449,7 +459,7 @@ export function PurchaseOrderModule({
                             type="button"
                             onClick={() => onDeletePO(po.id)}
                             title="Hapus PO (Khusus Super Admin)"
-                            className="p-1.5 border-2 border-[#0A0A0A] bg-[#FFFFFF] text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#141416]/12 bg-[#FFFFFF] text-red-600 hover:bg-red-600 hover:text-[#FFFFFF] transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -467,20 +477,20 @@ export function PurchaseOrderModule({
       {/* Modal Buat PO Baru */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/65 backdrop-blur-xs p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label="Buat Purchase Order Baru"
         >
-          <div className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#FACC15] border-b-2 border-[#0A0A0A]">
-              <h3 className="font-mono text-sm font-bold uppercase text-[#0A0A0A]">
-                BUAT PURCHASE ORDER (PO) BARU
+          <div className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#FFF3EB] border-b border-[#FF6B1A]/20">
+              <h3 className="font-pixel text-base font-bold text-[#141416]">
+                Buat Purchase Order (PO) Baru
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="w-7 h-7 border-2 border-[#0A0A0A] bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#141416]/12 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -489,7 +499,7 @@ export function PurchaseOrderModule({
             <form onSubmit={handleSubmitPO} className="p-5 overflow-y-auto space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Pemasok (Supplier)
                   </label>
                   <select
@@ -501,7 +511,7 @@ export function PurchaseOrderModule({
                       const found = suppliers.find((s) => s.id === id);
                       if (found) setCategory(found.category);
                     }}
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm bg-[#FFFFFF]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm bg-[#FFFFFF]"
                   >
                     {activeSuppliers.map((sup) => (
                       <option key={sup.id} value={sup.id}>
@@ -512,13 +522,13 @@ export function PurchaseOrderModule({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Kategori Spend
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as SpendCategory)}
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm bg-[#FFFFFF]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm bg-[#FFFFFF]"
                   >
                     {SPEND_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -529,7 +539,7 @@ export function PurchaseOrderModule({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Estimasi Tiba (ETA)
                   </label>
                   <input
@@ -537,13 +547,13 @@ export function PurchaseOrderModule({
                     required
                     value={eta}
                     onChange={(e) => setEta(e.target.value)}
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-mono text-sm"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
-                    Ekspedisi & No. Resi
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
+                    Ekspedisi &amp; No. Resi
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -552,29 +562,28 @@ export function PurchaseOrderModule({
                       value={courier}
                       onChange={(e) => setCourier(e.target.value)}
                       placeholder="Nama Ekspedisi"
-                      className="w-full px-2.5 py-2 border-2 border-[#0A0A0A] text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-[#141416]/15 text-sm"
                     />
                     <input
                       type="text"
                       value={trackingCode}
                       onChange={(e) => setTrackingCode(e.target.value)}
                       placeholder="No. Resi (opsional)"
-                      className="w-full px-2.5 py-2 border-2 border-[#0A0A0A] font-mono text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Line Items */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#5C5F66]">
                     Daftar Item Pengadaan
                   </span>
                   <button
                     type="button"
                     onClick={handleAddLineItem}
-                    className="px-2.5 py-1 border-2 border-[#0A0A0A] bg-[#22D3EE] font-mono text-xs font-bold uppercase cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-[#FFF3EB] text-[#FF6B1A] text-xs font-semibold hover:bg-[#FF6B1A] hover:text-white transition-colors cursor-pointer"
                   >
                     + Tambah Baris
                   </button>
@@ -584,7 +593,7 @@ export function PurchaseOrderModule({
                   {items.map((it, idx) => (
                     <div
                       key={it.id}
-                      className="grid grid-cols-12 gap-2 items-center p-2.5 border-2 border-[#0A0A0A] bg-slate-50"
+                      className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-[#FAFAFC] border border-[#141416]/10"
                     >
                       <input
                         type="text"
@@ -592,7 +601,7 @@ export function PurchaseOrderModule({
                         value={it.name}
                         onChange={(e) => handleUpdateLineItem(idx, 'name', e.target.value)}
                         placeholder="Nama Barang / Jasa"
-                        className="col-span-12 sm:col-span-4 px-2.5 py-1.5 border border-[#0A0A0A] bg-[#FFFFFF] text-sm"
+                        className="col-span-12 sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-sm"
                       />
                       <input
                         type="number"
@@ -601,7 +610,7 @@ export function PurchaseOrderModule({
                         value={it.qty}
                         onChange={(e) => handleUpdateLineItem(idx, 'qty', Number(e.target.value))}
                         placeholder="Qty"
-                        className="col-span-4 sm:col-span-2 px-2 py-1.5 border border-[#0A0A0A] bg-[#FFFFFF] font-mono text-sm"
+                        className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] font-mono text-sm"
                       />
                       <input
                         type="text"
@@ -609,7 +618,7 @@ export function PurchaseOrderModule({
                         value={it.unit}
                         onChange={(e) => handleUpdateLineItem(idx, 'unit', e.target.value)}
                         placeholder="Satuan"
-                        className="col-span-4 sm:col-span-2 px-2 py-1.5 border border-[#0A0A0A] bg-[#FFFFFF] text-sm"
+                        className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-sm"
                       />
                       <input
                         type="number"
@@ -620,14 +629,14 @@ export function PurchaseOrderModule({
                           handleUpdateLineItem(idx, 'unitPrice', Number(e.target.value))
                         }
                         placeholder="Harga Satuan"
-                        className="col-span-4 sm:col-span-3 px-2 py-1.5 border border-[#0A0A0A] bg-[#FFFFFF] font-mono text-sm"
+                        className="col-span-4 sm:col-span-3 px-2 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] font-mono text-sm"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveLineItem(idx)}
                         disabled={items.length <= 1}
                         aria-label="Hapus baris item"
-                        className="col-span-12 sm:col-span-1 py-1.5 border border-[#0A0A0A] bg-[#FFFFFF] text-[#DC2626] flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                        className="col-span-12 sm:col-span-1 py-1.5 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-red-600 flex items-center justify-center disabled:opacity-40 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -637,7 +646,7 @@ export function PurchaseOrderModule({
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Catatan Pengadaan
                 </label>
                 <input
@@ -645,27 +654,28 @@ export function PurchaseOrderModule({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Instruksi bongkar muat atau spesifikasi QC..."
-                  className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm"
                 />
               </div>
 
-              {/* Total & Approval Validation Banner */}
               <div
-                className={`p-3.5 border-2 border-[#0A0A0A] flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                  requiresSuperApproval ? 'bg-[#FACC15]/40' : 'bg-[#22D3EE]/25'
+                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                  requiresSuperApproval
+                    ? 'bg-[#FFF3EB] border-[#FF6B1A]'
+                    : 'bg-[#FAFAFC] border-[#141416]/12'
                 }`}
               >
                 <div>
-                  <div className="font-mono text-xs font-bold uppercase">
+                  <div className="text-xs font-bold text-[#FF6B1A] uppercase">
                     Validasi Approval Otomatis
                   </div>
-                  <div className="text-xs text-slate-800">
+                  <div className="text-xs text-[#5C5F66]">
                     {requiresSuperApproval
                       ? 'Nilai PO > Rp 50.000.000 — Wajib disetujui Super Admin sebelum diproses penuh.'
                       : 'Nilai PO ≤ Rp 50.000.000 — Otomatis Disetujui saat diterbitkan.'}
                   </div>
                 </div>
-                <div className="font-mono text-lg font-bold tabular-nums text-[#0A0A0A]">
+                <div className="font-mono text-lg font-bold tabular-nums text-[#141416]">
                   {formatRupiah(draftTotal)}
                 </div>
               </div>
@@ -674,13 +684,13 @@ export function PurchaseOrderModule({
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-xs font-semibold text-[#5C5F66] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] shadow-brutal-sm font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
                 >
                   Terbitkan PO
                 </button>
@@ -693,38 +703,38 @@ export function PurchaseOrderModule({
       {/* Modal Goods Receipt */}
       {receiptPO && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Pencatatan Goods Receipt"
         >
-          <div className="w-full max-w-lg bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#22D3EE] border-b-2 border-[#0A0A0A]">
-              <h3 className="font-mono text-sm font-bold uppercase">
-                GOODS RECEIPT · {receiptPO.poNumber}
+          <div className="w-full max-w-lg bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#FFF3EB] border-b border-[#FF6B1A]/20">
+              <h3 className="font-pixel text-base font-bold text-[#141416]">
+                Goods Receipt · {receiptPO.poNumber}
               </h3>
               <button
                 type="button"
                 onClick={() => setReceiptPO(null)}
-                className="w-7 h-7 border-2 border-[#0A0A0A] bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#141416]/12 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={submitReceipt} className="p-5 space-y-4">
-              <p className="text-xs text-slate-700">
+              <p className="text-xs text-[#5C5F66]">
                 Catat kuantitas aktual yang diterima di gudang dari{' '}
-                <strong>{receiptPO.supplierName}</strong>.
+                <strong className="text-[#141416]">{receiptPO.supplierName}</strong>.
               </p>
               <div className="space-y-2.5">
                 {receiptPO.items.map((it) => (
                   <div
                     key={it.id}
-                    className="p-3 border-2 border-[#0A0A0A] flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-[#FAFAFC] border border-[#141416]/10 flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="font-semibold text-sm">{it.name}</div>
-                      <div className="font-mono text-xs text-slate-600">
+                      <div className="font-mono text-xs text-[#5C5F66]">
                         Dipesan: {it.qty} {it.unit}
                       </div>
                     </div>
@@ -740,7 +750,7 @@ export function PurchaseOrderModule({
                             [it.id]: Number(e.target.value),
                           }))
                         }
-                        className="w-24 px-2 py-1.5 border-2 border-[#0A0A0A] font-mono text-sm text-right"
+                        className="w-24 px-2.5 py-1.5 rounded-lg border border-[#141416]/15 font-mono text-sm text-right"
                       />
                       <span className="font-mono text-xs">{it.unit}</span>
                     </div>
@@ -751,13 +761,13 @@ export function PurchaseOrderModule({
                 <button
                   type="button"
                   onClick={() => setReceiptPO(null)}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#141416]/15 text-xs font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] shadow-brutal-sm font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
                 >
                   Simpan Penerimaan Gudang
                 </button>
@@ -770,27 +780,27 @@ export function PurchaseOrderModule({
       {/* Modal Delay Reason */}
       {delayModalPO && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Catat Kendala Pengiriman"
         >
-          <div className="w-full max-w-md bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#0A0A0A] text-[#FACC15] border-b-2 border-[#0A0A0A]">
-              <h3 className="font-mono text-sm font-bold uppercase">
-                LAPOR BOTTLENECK · {delayModalPO.poNumber}
+          <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#141416] text-[#FFFFFF]">
+              <h3 className="font-pixel text-base font-bold text-[#FFA970]">
+                Lapor Bottleneck · {delayModalPO.poNumber}
               </h3>
               <button
                 type="button"
                 onClick={() => setDelayModalPO(null)}
-                className="w-7 h-7 border border-[#FFFFFF] flex items-center justify-center text-[#FFFFFF] cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[#FFFFFF] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={submitDelay} className="p-5 space-y-4">
               <div>
-                <label className="block font-mono text-xs font-bold uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Alasan Keterlambatan / Kendala Logistik
                 </label>
                 <textarea
@@ -799,20 +809,20 @@ export function PurchaseOrderModule({
                   value={delayReasonInput}
                   onChange={(e) => setDelayReasonInput(e.target.value)}
                   placeholder="Contoh: Antrean bongkar muat pelabuhan / kendala bea cukai..."
-                  className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm focus:outline-none focus:border-[#FF6B1A]"
                 />
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDelayModalPO(null)}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#141416]/15 text-xs font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
                 >
                   Catat ke Bottleneck Alert
                 </button>

@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo_Black, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Pixelify_Sans, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const archivoBlack = Archivo_Black({
-  weight: '400',
+const pixelifySans = Pixelify_Sans({
+  weight: ['400', '600', '700'],
   subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  weight: ['400', '500', '700'],
-  subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-pixel',
   display: 'swap',
 });
 
@@ -23,20 +16,27 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  weight: ['400', '500', '700'],
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 export const viewport: Viewport = {
-  themeColor: '#0A0A0A',
+  themeColor: '#FF6B1A',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: 'LvarScm — Sistem ERP Supply Chain Management',
+  title: 'LvarScm — Retro Pixel ERP Supply Chain Management',
   description:
-    'Aplikasi ERP Supply Chain Management berbasis PWA dengan analitik OTIF, manajemen Purchase Order & vendor, serta export laporan Excel dan PDF ber-Kop Surat kustom.',
+    'Aplikasi ERP Supply Chain Management berbasis PWA & SQLite dengan analitik OTIF, manajemen Purchase Order & vendor, serta export laporan Excel dan PDF ber-Kop Surat kustom.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'LvarScm',
   },
   icons: {
@@ -47,16 +47,16 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'LvarScm — Sistem ERP Supply Chain Management',
+    title: 'LvarScm — ERP Supply Chain Management',
     description:
-      'Platform manajemen rantai pasok offline-ready dengan analitik pengadaan, manajemen PO, performa pemasok, dan laporan Kop Surat kustom.',
+      'Platform manajemen rantai pasok berbasis SQLite & PWA offline-ready dengan analitik pengadaan, manajemen PO, performa pemasok, dan laporan Kop Surat kustom.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LvarScm — Sistem ERP Supply Chain Management',
+    title: 'LvarScm — ERP Supply Chain Management',
     description:
-      'Platform manajemen rantai pasok offline-ready dengan analitik pengadaan, manajemen PO, performa pemasok, dan laporan Kop Surat kustom.',
+      'Platform manajemen rantai pasok berbasis SQLite & PWA offline-ready dengan analitik pengadaan, manajemen PO, performa pemasok, dan laporan Kop Surat kustom.',
   },
 };
 
@@ -64,11 +64,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${archivoBlack.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
+      className={`${pixelifySans.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#0B4F6C] text-[#0A0A0A] font-sans antialiased selection:bg-[#FACC15] selection:text-[#0A0A0A]"
+        className="min-h-screen bg-[#FAFAFC] text-[#141416] font-sans antialiased selection:bg-[#FF6B1A] selection:text-[#FFFFFF]"
       >
         {children}
       </body>

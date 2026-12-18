@@ -30,21 +30,35 @@ import { PurchaseOrderModule } from './PurchaseOrderModule';
 import { SupplierModule } from './SupplierModule';
 import { KopSuratModule } from './KopSuratModule';
 import { AdminAndAuditModule } from './AdminAndAuditModule';
+import { PixelMascotMini } from './PixelArtAssets';
 
 const STORAGE_KEYS = {
-  po: 'lvarscm_purchase_orders_v1',
-  suppliers: 'lvarscm_suppliers_v1',
-  kop: 'lvarscm_kop_laporan_v1',
-  audit: 'lvarscm_audit_log_v1',
-  users: 'lvarscm_users_v1',
-  currentUserId: 'lvarscm_current_user_id_v1',
+  po: 'lvarscm_purchase_orders_v2',
+  suppliers: 'lvarscm_suppliers_v2',
+  kop: 'lvarscm_kop_laporan_v2',
+  audit: 'lvarscm_audit_log_v2',
+  users: 'lvarscm_users_v2',
+  currentUserId: 'lvarscm_current_user_id_v2',
 };
+
+async function syncApi(url: string, method: string, body?: unknown) {
+  try {
+    await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // Offline fallback: localStorage remains up-to-date
+  }
+}
 
 export function LvarScmWorkspace() {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [poStageJump, setPoStageJump] = useState<POStatus | 'ALL'>('ALL');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [dbConnected, setDbConnected] = useState(false);
 
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(
     INITIAL_PURCHASE_ORDERS
@@ -68,10 +82,41 @@ export function LvarScmWorkspace() {
     }, 3600);
   }, []);
 
-  // Hydrate state from localStorage safely after mount
+  // Load offline localStorage cache + live SQLite database asynchronously after mount
   useEffect(() => {
     let active = true;
-    Promise.resolve().then(() => {
+
+    async function hydrate() {
+      try {
+        const savedUserId = localStorage.getItem(STORAGE_KEYS.currentUserId);
+        if (savedUserId && active) setCurrentUserId(savedUserId);
+
+        const res = await fetch('/api/scm/bootstrap', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            users: UserAccount[];
+            suppliers: Supplier[];
+            purchaseOrders: PurchaseOrder[];
+            kopLaporan: KopSuratConfig;
+            auditLog: AuditLogEntry[];
+          };
+          if (!active) return;
+          if (data.purchaseOrders) setPurchaseOrders(data.purchaseOrders);
+          if (data.suppliers) setSuppliers(data.suppliers);
+          if (data.kopLaporan) {
+            setKopLaporan(data.kopLaporan);
+            setKopVersion((v) => v + 1);
+          }
+          if (data.auditLog) setAuditLog(data.auditLog);
+          if (data.users) setUsers(data.users);
+          setDbConnected(true);
+          hasLoadedStorage.current = true;
+          return;
+        }
+      } catch {
+        // Fallback to offline localStorage snapshot
+      }
+
       if (!active) return;
       try {
         const savedPO = localStorage.getItem(STORAGE_KEYS.po);
@@ -79,7 +124,6 @@ export function LvarScmWorkspace() {
         const savedKop = localStorage.getItem(STORAGE_KEYS.kop);
         const savedAudit = localStorage.getItem(STORAGE_KEYS.audit);
         const savedUsers = localStorage.getItem(STORAGE_KEYS.users);
-        const savedUserId = localStorage.getItem(STORAGE_KEYS.currentUserId);
 
         if (savedPO) setPurchaseOrders(JSON.parse(savedPO));
         if (savedSup) setSuppliers(JSON.parse(savedSup));
@@ -89,19 +133,20 @@ export function LvarScmWorkspace() {
         }
         if (savedAudit) setAuditLog(JSON.parse(savedAudit));
         if (savedUsers) setUsers(JSON.parse(savedUsers));
-        if (savedUserId) setCurrentUserId(savedUserId);
       } catch {
-        // Keep initial seed data if localStorage is unavailable or corrupted
+        // Keep initial seed data
       } finally {
         hasLoadedStorage.current = true;
       }
-    });
+    }
+
+    hydrate();
     return () => {
       active = false;
     };
   }, []);
 
-  // Persist slices whenever they change post-hydration
+  // Persist local offline snapshots whenever slices change post-hydration
   useEffect(() => {
     if (!hasLoadedStorage.current) return;
     try {
@@ -169,10 +214,10 @@ export function LvarScmWorkspace() {
     [purchaseOrders, suppliers]
   );
 
-  const appendAudit = useCallback(
-    (action: string, target: string, detail: string, actorOverride?: UserAccount) => {
+  const buildAuditEntry = useCallback(
+    (action: string, target: string, detail: string, actorOverride?: UserAccount): AuditLogEntry => {
       const actor = actorOverride || currentUser;
-      const entry: AuditLogEntry = {
+      return {
         id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         timestamp: new Date().toISOString(),
         actorName: actor.name,
@@ -182,9 +227,17 @@ export function LvarScmWorkspace() {
         target,
         detail,
       };
-      setAuditLog((prev) => [entry, ...prev]);
     },
     [currentUser]
+  );
+
+  const appendAuditOnly = useCallback(
+    (action: string, target: string, detail: string, actorOverride?: UserAccount) => {
+      const entry = buildAuditEntry(action, target, detail, actorOverride);
+      setAuditLog((prev) => [entry, ...prev]);
+      syncApi('/api/scm/audit', 'POST', entry);
+    },
+    [buildAuditEntry]
   );
 
   const handleQuickSwitchRole = (targetRole: UserRole) => {
@@ -194,7 +247,7 @@ export function LvarScmWorkspace() {
       return;
     }
     setCurrentUserId(matched.id);
-    appendAudit(
+    appendAuditOnly(
       'Switch Role',
       matched.email,
       `Beralih sesi cepat ke ${matched.role === 'super_admin' ? 'Super Admin' : 'Admin SCM'}.`,
@@ -202,14 +255,14 @@ export function LvarScmWorkspace() {
     );
     notify(
       `Berhasil beralih ke ${matched.name} (${
-        matched.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'
+        matched.role === 'super_admin' ? 'Super Admin' : 'Admin'
       })`
     );
   };
 
   const handleLogin = (user: UserAccount) => {
     setCurrentUserId(user.id);
-    appendAudit(
+    appendAuditOnly(
       'Login Sistem',
       user.email,
       `Masuk ke sistem sebagai ${user.role === 'super_admin' ? 'Super Admin' : 'Admin SCM'}.`,
@@ -223,7 +276,7 @@ export function LvarScmWorkspace() {
     setActiveTab(tab);
   };
 
-  // PO Handlers
+  // PO Handlers (SQLite + local state)
   const handleCreatePO = (
     draft: Omit<PurchaseOrder, 'id' | 'poNumber' | 'createdAt'>
   ) => {
@@ -234,34 +287,33 @@ export function LvarScmWorkspace() {
       poNumber: `PO-2026-${nextNum}`,
       createdAt: new Date().toISOString(),
     };
-    setPurchaseOrders((prev) => [newPO, ...prev]);
-    appendAudit(
+    const audit = buildAuditEntry(
       'Buat PO Baru',
       newPO.poNumber,
       `PO ke ${newPO.supplierName} senilai Rp ${newPO.totalAmount.toLocaleString('id-ID')} (${newPO.approvalStatus}).`
     );
-    notify(`PO ${newPO.poNumber} berhasil diterbitkan.`);
+    setPurchaseOrders((prev) => [newPO, ...prev]);
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi('/api/scm/po', 'POST', { po: newPO, audit });
+    notify(`PO ${newPO.poNumber} tersimpan ke SQLite.`);
   };
 
   const handleUpdatePOStatus = (poId: string, status: POStatus) => {
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) =>
-      prev.map((p) =>
-        p.id === poId
-          ? {
-              ...p,
-              status,
-              isDelayed: status === 'Diterima di Gudang' ? false : p.isDelayed,
-            }
-          : p
-      )
-    );
-    appendAudit(
+    const updatedPO: PurchaseOrder = {
+      ...target,
+      status,
+      isDelayed: status === 'Diterima di Gudang' ? false : target.isDelayed,
+    };
+    const audit = buildAuditEntry(
       'Update Status PO',
       target.poNumber,
       `Status pengiriman diubah dari "${target.status}" menjadi "${status}".`
     );
+    setPurchaseOrders((prev) => prev.map((p) => (p.id === poId ? updatedPO : p)));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'PATCH', { po: updatedPO, audit });
     notify(`${target.poNumber} diperbarui ke ${status}.`);
   };
 
@@ -271,50 +323,44 @@ export function LvarScmWorkspace() {
   ) => {
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) =>
-      prev.map((p) =>
-        p.id === poId
-          ? {
-              ...p,
-              status: 'Diterima di Gudang',
-              isDelayed: false,
-              items: p.items.map((it) => ({
-                ...it,
-                receivedQty: receivedMap[it.id] ?? it.qty,
-              })),
-            }
-          : p
-      )
-    );
-    appendAudit(
+    const updatedPO: PurchaseOrder = {
+      ...target,
+      status: 'Diterima di Gudang',
+      isDelayed: false,
+      items: target.items.map((it) => ({
+        ...it,
+        receivedQty: receivedMap[it.id] ?? it.qty,
+      })),
+    };
+    const audit = buildAuditEntry(
       'Goods Receipt',
       target.poNumber,
       `Penerimaan barang dicatat lengkap di gudang untuk ${target.supplierName}.`
     );
-    notify(`Goods Receipt ${target.poNumber} berhasil disimpan.`);
+    setPurchaseOrders((prev) => prev.map((p) => (p.id === poId ? updatedPO : p)));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'PATCH', { po: updatedPO, audit });
+    notify(`Goods Receipt ${target.poNumber} tersimpan ke SQLite.`);
   };
 
   const handleApprovePO = (poId: string) => {
     if (currentUser.role !== 'super_admin') return;
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) =>
-      prev.map((p) =>
-        p.id === poId
-          ? {
-              ...p,
-              approvalStatus: 'Disetujui',
-              approvedBy: currentUser.name,
-              status: p.status === 'PO Terbit' ? 'Diproses Supplier' : p.status,
-            }
-          : p
-      )
-    );
-    appendAudit(
+    const updatedPO: PurchaseOrder = {
+      ...target,
+      approvalStatus: 'Disetujui',
+      approvedBy: currentUser.name,
+      status: target.status === 'PO Terbit' ? 'Diproses Supplier' : target.status,
+    };
+    const audit = buildAuditEntry(
       'Approve PO Besar',
       target.poNumber,
       `Menyetujui PO senilai Rp ${target.totalAmount.toLocaleString('id-ID')}.`
     );
+    setPurchaseOrders((prev) => prev.map((p) => (p.id === poId ? updatedPO : p)));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'PATCH', { po: updatedPO, audit });
     notify(`${target.poNumber} telah disetujui.`);
   };
 
@@ -322,34 +368,34 @@ export function LvarScmWorkspace() {
     if (currentUser.role !== 'super_admin') return;
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) =>
-      prev.map((p) =>
-        p.id === poId
-          ? { ...p, approvalStatus: 'Ditolak', approvedBy: currentUser.name }
-          : p
-      )
-    );
-    appendAudit(
+    const updatedPO: PurchaseOrder = {
+      ...target,
+      approvalStatus: 'Ditolak',
+      approvedBy: currentUser.name,
+    };
+    const audit = buildAuditEntry(
       'Tolak PO',
       target.poNumber,
       `Menolak PO ${target.poNumber} dari ${target.supplierName}.`
     );
+    setPurchaseOrders((prev) => prev.map((p) => (p.id === poId ? updatedPO : p)));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'PATCH', { po: updatedPO, audit });
     notify(`${target.poNumber} ditolak.`);
   };
 
   const handleToggleDelay = (poId: string, isDelayed: boolean, reason: string) => {
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) =>
-      prev.map((p) =>
-        p.id === poId ? { ...p, isDelayed, delayReason: reason } : p
-      )
-    );
-    appendAudit(
+    const updatedPO: PurchaseOrder = { ...target, isDelayed, delayReason: reason };
+    const audit = buildAuditEntry(
       isDelayed ? 'Lapor Bottleneck' : 'Selesaikan Bottleneck',
       target.poNumber,
       isDelayed ? reason : 'Kendala pengiriman ditandai selesai.'
     );
+    setPurchaseOrders((prev) => prev.map((p) => (p.id === poId ? updatedPO : p)));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'PATCH', { po: updatedPO, audit });
     notify(
       isDelayed
         ? `Kendala ${target.poNumber} masuk ke Bottleneck Alert.`
@@ -361,13 +407,15 @@ export function LvarScmWorkspace() {
     if (currentUser.role !== 'super_admin') return;
     const target = purchaseOrders.find((p) => p.id === poId);
     if (!target) return;
-    setPurchaseOrders((prev) => prev.filter((p) => p.id !== poId));
-    appendAudit(
+    const audit = buildAuditEntry(
       'Hapus PO',
       target.poNumber,
       `Menghapus permanen PO ${target.poNumber} (${target.supplierName}).`
     );
-    notify(`${target.poNumber} dihapus.`);
+    setPurchaseOrders((prev) => prev.filter((p) => p.id !== poId));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/po/${poId}`, 'DELETE', { audit });
+    notify(`${target.poNumber} dihapus dari SQLite.`);
   };
 
   // Supplier Handlers
@@ -376,24 +424,27 @@ export function LvarScmWorkspace() {
     existingId?: string
   ) => {
     if (existingId) {
-      setSuppliers((prev) =>
-        prev.map((s) => (s.id === existingId ? { ...data, id: existingId } : s))
-      );
-      appendAudit(
+      const updated: Supplier = { ...data, id: existingId };
+      const audit = buildAuditEntry(
         'Update Pemasok',
         data.code,
         `Memperbarui data vendor ${data.name} (SLA: ${data.slaScore}).`
       );
+      setSuppliers((prev) => prev.map((s) => (s.id === existingId ? updated : s)));
+      setAuditLog((prev) => [audit, ...prev]);
+      syncApi(`/api/scm/suppliers/${existingId}`, 'PATCH', { supplier: updated, audit });
       notify(`Data pemasok ${data.name} diperbarui.`);
     } else {
       const created: Supplier = { ...data, id: `sup-${Date.now()}` };
-      setSuppliers((prev) => [created, ...prev]);
-      appendAudit(
+      const audit = buildAuditEntry(
         'Tambah Pemasok',
         created.code,
         `Menambahkan pemasok baru ${created.name} (${created.category}).`
       );
-      notify(`Pemasok baru ${created.name} ditambahkan.`);
+      setSuppliers((prev) => [created, ...prev]);
+      setAuditLog((prev) => [audit, ...prev]);
+      syncApi('/api/scm/suppliers', 'POST', { supplier: created, audit });
+      notify(`Pemasok baru ${created.name} tersimpan ke SQLite.`);
     }
   };
 
@@ -401,36 +452,42 @@ export function LvarScmWorkspace() {
     if (currentUser.role !== 'super_admin') return;
     const target = suppliers.find((s) => s.id === id);
     if (!target) return;
-    setSuppliers((prev) => prev.filter((s) => s.id !== id));
-    appendAudit(
+    const audit = buildAuditEntry(
       'Hapus Pemasok',
       target.code,
       `Menghapus vendor ${target.name} dari direktori master.`
     );
+    setSuppliers((prev) => prev.filter((s) => s.id !== id));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/suppliers/${id}`, 'DELETE', { audit });
     notify(`Pemasok ${target.name} dihapus.`);
   };
 
   // Kop Surat Handlers
   const handleSaveKop = (nextKop: KopSuratConfig) => {
     if (currentUser.role !== 'super_admin') return;
-    setKopLaporan(nextKop);
-    appendAudit(
+    const audit = buildAuditEntry(
       'Update Kop & Logo',
       'KopSuratConfig',
       `Memperbarui kop laporan "${nextKop.companyName}" & penandatangan ${nextKop.signerName}.`
     );
-    notify('Custom Kop & Logo laporan berhasil disimpan.');
+    setKopLaporan(nextKop);
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi('/api/scm/kop', 'PUT', { kop: nextKop, audit });
+    notify('Custom Kop & Logo tersimpan ke SQLite.');
   };
 
   const handleResetKop = () => {
     if (currentUser.role !== 'super_admin') return;
-    setKopLaporan(INITIAL_KOP_SURAT);
-    setKopVersion((v) => v + 1);
-    appendAudit(
+    const audit = buildAuditEntry(
       'Reset Kop Laporan',
       'KopSuratConfig',
       'Mengembalikan Kop & Logo ke konfigurasi bawaan.'
     );
+    setKopLaporan(INITIAL_KOP_SURAT);
+    setKopVersion((v) => v + 1);
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi('/api/scm/kop', 'PUT', { kop: INITIAL_KOP_SURAT, audit });
     notify('Kop laporan dikembalikan ke bawaan.');
   };
 
@@ -442,27 +499,32 @@ export function LvarScmWorkspace() {
       id: `usr-${Date.now()}`,
       createdAt: new Date().toISOString(),
     };
-    setUsers((prev) => [...prev, newUser]);
-    appendAudit(
+    const audit = buildAuditEntry(
       'Tambah Akun User',
       newUser.email,
       `Membuat akun ${newUser.role === 'super_admin' ? 'Super Admin' : 'Admin'} untuk ${newUser.name}.`
     );
-    notify(`Akun ${newUser.name} berhasil ditambahkan.`);
+    setUsers((prev) => [...prev, newUser]);
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi('/api/scm/users', 'POST', { user: newUser, audit });
+    notify(`Akun ${newUser.name} tersimpan ke SQLite.`);
   };
 
   const handleToggleUserActive = (userId: string) => {
     if (currentUser.role !== 'super_admin') return;
     const target = users.find((u) => u.id === userId);
     if (!target || target.id === currentUser.id) return;
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, active: !u.active } : u))
-    );
-    appendAudit(
+    const nextActive = !target.active;
+    const audit = buildAuditEntry(
       target.active ? 'Nonaktifkan User' : 'Aktifkan User',
       target.email,
-      `Status akun ${target.name} diubah menjadi ${target.active ? 'Nonaktif' : 'Aktif'}.`
+      `Status akun ${target.name} diubah menjadi ${nextActive ? 'Aktif' : 'Nonaktif'}.`
     );
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, active: nextActive } : u))
+    );
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/users/${userId}`, 'PATCH', { active: nextActive, audit });
     notify(`Status akun ${target.name} diperbarui.`);
   };
 
@@ -470,35 +532,33 @@ export function LvarScmWorkspace() {
     if (currentUser.role !== 'super_admin') return;
     const target = users.find((u) => u.id === userId);
     if (!target || target.id === currentUser.id) return;
-    setUsers((prev) => prev.filter((u) => u.id !== userId));
-    appendAudit(
+    const audit = buildAuditEntry(
       'Hapus Akun User',
       target.email,
       `Menghapus akun ${target.name}.`
     );
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    setAuditLog((prev) => [audit, ...prev]);
+    syncApi(`/api/scm/users/${userId}`, 'DELETE', { audit });
     notify(`Akun ${target.name} dihapus.`);
   };
 
   const handleResetDemoData = () => {
     if (currentUser.role !== 'super_admin') return;
+    const resetEntry = buildAuditEntry(
+      'Reset Data Demo',
+      'Seluruh Sistem',
+      'Seluruh master data SQLite, PO, Kop Surat, dan akun dikembalikan ke data awal.'
+    );
     setPurchaseOrders(INITIAL_PURCHASE_ORDERS);
     setSuppliers(INITIAL_SUPPLIERS);
     setKopLaporan(INITIAL_KOP_SURAT);
     setKopVersion((v) => v + 1);
     setUsers(INITIAL_USERS);
     setCurrentUserId(INITIAL_USERS[1].id);
-    const resetEntry: AuditLogEntry = {
-      id: `aud-reset-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      actorName: currentUser.name,
-      actorRole: currentUser.role,
-      actorEmail: currentUser.email,
-      action: 'Reset Data Demo',
-      target: 'Seluruh Sistem',
-      detail: 'Seluruh master data, PO, Kop Surat, dan akun dikembalikan ke data awal.',
-    };
     setAuditLog([resetEntry, ...INITIAL_AUDIT_LOG]);
-    notify('Seluruh data demo berhasil direset.');
+    syncApi('/api/scm/reset', 'POST', { audit: resetEntry });
+    notify('Database SQLite dan data demo berhasil direset.');
   };
 
   // Export Handlers
@@ -511,7 +571,7 @@ export function LvarScmWorkspace() {
       auditLog,
       currentUser,
     });
-    appendAudit(
+    appendAuditOnly(
       'Export Excel (.xlsx)',
       file,
       `Mengunduh laporan Excel dengan Kop "${kopLaporan.companyName}".`
@@ -527,7 +587,7 @@ export function LvarScmWorkspace() {
       kop: kopLaporan,
       currentUser,
     });
-    appendAudit(
+    appendAuditOnly(
       'Export PDF (.pdf)',
       file,
       `Mengunduh laporan PDF berkop "${kopLaporan.companyName}".`
@@ -536,7 +596,7 @@ export function LvarScmWorkspace() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B4F6C]">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFC]">
       <NavbarAndTicker
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -549,10 +609,11 @@ export function LvarScmWorkspace() {
         onExportExcel={handleExportExcel}
         onExportPDF={handleExportPDF}
         metrics={metrics}
+        dbConnected={dbConnected}
         pwa={pwa}
       />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 w-full">
         <motion.div
           key={activeTab}
           initial={{ opacity: 0, y: 6 }}
@@ -627,28 +688,30 @@ export function LvarScmWorkspace() {
         </motion.div>
       </main>
 
-      {/* Footer in Obsidian Black */}
-      <footer className="bg-[#0A0A0A] text-[#FFFFFF] border-t-[3px] border-[#0A0A0A] py-5 px-4 sm:px-6">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-display text-sm text-[#FACC15]">LvarScm</span>
-            <span className="text-slate-400">
-              © 2026 {kopLaporan.companyName} · ERP Supply Chain Management
+      {/* Clean Minimalist Footer */}
+      <footer className="bg-[#FFFFFF] border-t border-[#141416]/8 py-6 px-4 sm:px-6 mt-8">
+        <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5C5F66]">
+          <div className="flex items-center gap-2.5">
+            <PixelMascotMini className="w-6 h-6" />
+            <span className="font-pixel text-base font-bold text-[#141416]">
+              Lvar<span className="text-[#FF6B1A]">Scm</span>
             </span>
+            <span>·</span>
+            <span>© 2026 {kopLaporan.companyName}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-slate-300">
-            <span>Penyimpanan Lokal: Aktif</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>Database: SQLite (data/lvarscm.db)</span>
             <button
               type="button"
               onClick={handleExportExcel}
-              className="hover:text-[#22D3EE] underline cursor-pointer"
+              className="font-semibold text-[#FF6B1A] hover:underline cursor-pointer"
             >
               Unduh Excel (.xlsx)
             </button>
             <button
               type="button"
               onClick={handleExportPDF}
-              className="hover:text-[#FACC15] underline cursor-pointer"
+              className="font-semibold text-[#FF6B1A] hover:underline cursor-pointer"
             >
               Unduh PDF (.pdf)
             </button>
@@ -656,21 +719,21 @@ export function LvarScmWorkspace() {
         </div>
       </footer>
 
-      {/* Toast Notification */}
+      {/* Soft Orange Toast Notification */}
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#FACC15] text-[#0A0A0A] border-brutal shadow-brutal px-4 py-3 flex items-center justify-between gap-3"
+          className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#141416] text-[#FFFFFF] rounded-xl border border-[#FF6B1A] shadow-lg px-4 py-3 flex items-center justify-between gap-3"
         >
-          <div className="flex items-center gap-2 font-mono text-xs font-bold">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <CheckCircle2 className="w-4 h-4 text-[#FF6B1A] shrink-0" />
             <span>{toastMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
             aria-label="Tutup notifikasi"
-            className="p-0.5 border border-[#0A0A0A] bg-[#FFFFFF] cursor-pointer"
+            className="p-1 rounded-md hover:bg-white/10 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

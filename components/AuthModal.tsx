@@ -52,63 +52,63 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/60 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Login Sistem LvarScm"
     >
-      <div className="w-full max-w-md bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 bg-[#FACC15] border-b-2 border-[#0A0A0A]">
+      <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#FFF3EB] border-b border-[#FF6B1A]/20">
           <div className="flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-[#0A0A0A]" />
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
-              OTENTIKASI USER LVARSCM
+            <KeyRound className="w-4 h-4 text-[#FF6B1A]" />
+            <h2 className="font-pixel text-base font-bold text-[#141416]">
+              Masuk Akun LvarScm
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal login"
-            className="w-7 h-7 border-2 border-[#0A0A0A] bg-[#FFFFFF] flex items-center justify-center hover:bg-[#0A0A0A] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#141416]/12 flex items-center justify-center hover:bg-[#FF6B1A] hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="p-3 bg-[#0B4F6C]/10 border-2 border-[#0A0A0A]">
-            <p className="font-mono text-xs font-bold uppercase text-[#0B4F6C] mb-2">
+          <div className="p-3.5 rounded-xl bg-[#FFF3EB] border border-[#FF6B1A]/25">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#FF6B1A] mb-2">
               Kredensial Demo Cepat
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => quickFill('admin@lvarscm.id', '1111')}
-                className="flex items-center justify-between px-3 py-2 bg-[#FFFFFF] border-2 border-[#0A0A0A] hover:bg-[#22D3EE] transition-colors text-left cursor-pointer"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#141416]/10 hover:border-[#FF6B1A] transition-colors text-left cursor-pointer"
               >
                 <div>
-                  <div className="font-mono text-xs font-bold">ADMIN SCM</div>
-                  <div className="text-[11px] text-slate-600">PIN: 1111</div>
+                  <div className="text-xs font-bold text-[#141416]">Admin SCM</div>
+                  <div className="text-[11px] font-mono text-[#5C5F66]">PIN: 1111</div>
                 </div>
-                <UserCheck className="w-4 h-4 shrink-0" />
+                <UserCheck className="w-4 h-4 text-[#FF6B1A] shrink-0" />
               </button>
               <button
                 type="button"
                 onClick={() => quickFill('superadmin@lvarscm.id', '9999')}
-                className="flex items-center justify-between px-3 py-2 bg-[#FFFFFF] border-2 border-[#0A0A0A] hover:bg-[#FACC15] transition-colors text-left cursor-pointer"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#141416]/10 hover:border-[#FF6B1A] transition-colors text-left cursor-pointer"
               >
                 <div>
-                  <div className="font-mono text-xs font-bold">SUPER ADMIN</div>
-                  <div className="text-[11px] text-slate-600">PIN: 9999</div>
+                  <div className="text-xs font-bold text-[#141416]">Super Admin</div>
+                  <div className="text-[11px] font-mono text-[#5C5F66]">PIN: 9999</div>
                 </div>
-                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#FF6B1A] shrink-0" />
               </button>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block font-mono text-xs font-bold uppercase mb-1">
+              <label className="block text-xs font-semibold text-[#141416] mb-1">
                 Email Perusahaan
               </label>
               <input
@@ -117,12 +117,12 @@ export function AuthModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@lvarscm.id"
-                className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-sans text-sm focus:outline-none focus:bg-[#22D3EE]/15"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm focus:outline-none focus:border-[#FF6B1A]"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold uppercase mb-1">
+              <label className="block text-xs font-semibold text-[#141416] mb-1">
                 PIN Akses (4 Digit)
               </label>
               <input
@@ -132,12 +132,12 @@ export function AuthModal({
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="••••"
-                className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-mono text-sm tracking-widest focus:outline-none focus:bg-[#22D3EE]/15"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm tracking-widest focus:outline-none focus:border-[#FF6B1A]"
               />
             </div>
 
             {error && (
-              <div className="p-2.5 bg-[#EF4444]/15 border-2 border-[#0A0A0A] text-xs font-semibold text-[#991B1B]">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
                 {error}
               </div>
             )}
@@ -146,13 +146,13 @@ export function AuthModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-xs font-bold uppercase hover:bg-slate-100 cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-xs font-semibold text-[#5C5F66] hover:text-[#141416] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] shadow-brutal-sm font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] transition-colors cursor-pointer"
               >
                 Masuk Sistem
               </button>

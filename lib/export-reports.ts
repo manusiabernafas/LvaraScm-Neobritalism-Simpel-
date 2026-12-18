@@ -225,19 +225,19 @@ export function exportToPDF(params: {
       textStartX = marginX + 27;
     } catch {
       // Fallback geometric badge if base64 image cannot be parsed
-      doc.setFillColor(11, 79, 108);
+      doc.setFillColor(255, 107, 26);
       doc.rect(marginX, topY, 20, 20, 'F');
-      doc.setFillColor(250, 204, 21);
+      doc.setFillColor(255, 243, 235);
       doc.rect(marginX + 3, topY + 3, 14, 5, 'F');
       textStartX = marginX + 25;
     }
   } else {
-    doc.setFillColor(11, 79, 108);
+    doc.setFillColor(255, 107, 26);
     doc.rect(marginX, topY, 20, 20, 'F');
-    doc.setDrawColor(10, 10, 10);
+    doc.setDrawColor(43, 20, 8);
     doc.setLineWidth(0.8);
     doc.rect(marginX, topY, 20, 20, 'S');
-    doc.setFillColor(250, 204, 21);
+    doc.setFillColor(255, 243, 235);
     doc.rect(marginX + 3, topY + 3, 14, 5, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
@@ -246,19 +246,19 @@ export function exportToPDF(params: {
     textStartX = marginX + 25;
   }
 
-  doc.setTextColor(10, 10, 10);
+  doc.setTextColor(20, 20, 22);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.text((kop.companyName || 'PT LVARSCM LOGISTIK NUSANTARA').toUpperCase(), textStartX, topY + 5);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
-  doc.setTextColor(11, 79, 108);
+  doc.setTextColor(234, 88, 12);
   doc.text(kop.tagline || 'Integrated Supply Chain Management', textStartX, topY + 10);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
-  doc.setTextColor(55, 65, 81);
+  doc.setTextColor(92, 95, 102);
   doc.text(kop.address || '-', textStartX, topY + 14.5, {
     maxWidth: pageWidth - marginX - textStartX,
   });
@@ -275,17 +275,17 @@ export function exportToPDF(params: {
     maxWidth: pageWidth - marginX - textStartX,
   });
 
-  // Double border Kop line (#0A0A0A & #0B4F6C)
+  // Double border Kop line (#2B1408 & #FF6B1A)
   const kopLineY = 39;
-  doc.setDrawColor(10, 10, 10);
+  doc.setDrawColor(43, 20, 8);
   doc.setLineWidth(1.1);
   doc.line(marginX, kopLineY, pageWidth - marginX, kopLineY);
-  doc.setDrawColor(11, 79, 108);
-  doc.setLineWidth(0.4);
+  doc.setDrawColor(255, 107, 26);
+  doc.setLineWidth(0.5);
   doc.line(marginX, kopLineY + 1.4, pageWidth - marginX, kopLineY + 1.4);
 
   // 2. Document Title & Printer Meta
-  doc.setTextColor(10, 10, 10);
+  doc.setTextColor(20, 20, 22);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.text('LAPORAN RESMI MANAJEMEN RANTAI PASOK (LvarScm ERP)', marginX, 47);
@@ -316,7 +316,7 @@ export function exportToPDF(params: {
     ],
     theme: 'grid',
     headStyles: {
-      fillColor: [11, 79, 108],
+      fillColor: [234, 88, 12],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: 8,
@@ -325,11 +325,11 @@ export function exportToPDF(params: {
     bodyStyles: {
       fontSize: 8.5,
       fontStyle: 'bold',
-      textColor: [10, 10, 10],
+      textColor: [20, 20, 22],
       halign: 'center',
     },
     styles: {
-      lineColor: [10, 10, 10],
+      lineColor: [43, 20, 8],
       lineWidth: 0.25,
       cellPadding: 2.5,
     },
@@ -340,7 +340,7 @@ export function exportToPDF(params: {
   // 4. Purchase Orders Table
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(10, 10, 10);
+  doc.setTextColor(20, 20, 22);
   doc.text('A. DAFTAR PURCHASE ORDER & STATUS PENGIRIMAN', marginX, afterKpiY);
 
   autoTable(doc, {
@@ -358,14 +358,14 @@ export function exportToPDF(params: {
     ]),
     theme: 'grid',
     headStyles: {
-      fillColor: [11, 79, 108],
+      fillColor: [234, 88, 12],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: 7.5,
     },
     bodyStyles: {
       fontSize: 7.5,
-      textColor: [15, 23, 42],
+      textColor: [20, 20, 22],
     },
     columnStyles: {
       0: { cellWidth: 25, fontStyle: 'bold' },
@@ -373,7 +373,7 @@ export function exportToPDF(params: {
       4: { cellWidth: 20 },
     },
     styles: {
-      lineColor: [10, 10, 10],
+      lineColor: [43, 20, 8],
       lineWidth: 0.2,
       cellPadding: 2,
     },
@@ -385,7 +385,7 @@ export function exportToPDF(params: {
   const startSupY = afterPOY > pageHeight - 75 ? (doc.addPage(), 18) : afterPOY;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(10, 10, 10);
+  doc.setTextColor(20, 20, 22);
   doc.text('B. PERFORMA & SLA PEMASOK (VENDOR)', marginX, startSupY);
 
   autoTable(doc, {
@@ -403,7 +403,7 @@ export function exportToPDF(params: {
     ]),
     theme: 'grid',
     headStyles: {
-      fillColor: [11, 79, 108],
+      fillColor: [234, 88, 12],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: 7.5,

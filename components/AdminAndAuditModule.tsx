@@ -48,27 +48,29 @@ export function AdminAndAuditModule({
 
   if (currentUser.role !== 'super_admin') {
     return (
-      <WindowFrame title="ACCESS_RESTRICTED.SYS" variant="dark">
-        <div className="p-6 text-center space-y-4 max-w-lg mx-auto">
-          <div className="w-14 h-14 mx-auto border-2 border-[#FACC15] bg-[#FACC15] text-[#0A0A0A] flex items-center justify-center">
-            <Lock className="w-7 h-7" />
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-10">
+        <WindowFrame title="Akses Terbatas" variant="dark">
+          <div className="p-6 text-center space-y-4 max-w-lg mx-auto">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FF6B1A] text-[#FFFFFF] flex items-center justify-center">
+              <Lock className="w-7 h-7" />
+            </div>
+            <h2 className="font-pixel text-2xl text-[#FFFFFF]">
+              Akses Khusus Super Admin
+            </h2>
+            <p className="text-sm text-slate-300">
+              Modul Manajemen Akun, Audit Log sistem, dan Reset Data Demo SQLite hanya tersedia
+              untuk akun <strong className="text-[#FFA970]">Super Admin</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={() => onQuickSwitchRole('super_admin')}
+              className="px-5 py-2.5 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
+            >
+              Beralih ke Super Admin (Demo)
+            </button>
           </div>
-          <h2 className="font-display text-xl text-[#FFFFFF]">
-            AKSES KHUSUS SUPER ADMIN
-          </h2>
-          <p className="text-sm text-slate-300">
-            Modul Manajemen Akun, Audit Log sistem, dan Reset Data Demo hanya tersedia untuk akun{' '}
-            <strong className="text-[#FACC15]">Super Admin</strong>.
-          </p>
-          <button
-            type="button"
-            onClick={() => onQuickSwitchRole('super_admin')}
-            className="px-5 py-2.5 bg-[#FACC15] text-[#0A0A0A] border-2 border-[#FFFFFF] font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] cursor-pointer"
-          >
-            Beralih ke Super Admin (Demo)
-          </button>
-        </div>
-      </WindowFrame>
+        </WindowFrame>
+      </div>
     );
   }
 
@@ -101,24 +103,26 @@ export function AdminAndAuditModule({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Super Admin Control Bar */}
-      <div className="bg-[#0A0A0A] text-[#FFFFFF] border-brutal shadow-brutal p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+      {/* Super Admin Header Banner */}
+      <div className="rounded-2xl bg-[#141416] text-[#FFFFFF] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="w-6 h-6 text-[#FACC15] shrink-0 mt-0.5" />
+          <div className="p-2.5 rounded-xl bg-[#FF6B1A] text-[#FFFFFF] shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
           <div>
-            <div className="font-mono text-xs font-bold uppercase text-[#22D3EE]">
-              PANEL KONTROL SUPER ADMIN
+            <div className="text-xs font-bold uppercase tracking-wider text-[#FFA970]">
+              Panel Kontrol Super Admin · SQLite Database
             </div>
-            <h2 className="font-display text-lg">
-              MANAJEMEN USER, AUDIT LOG & PEMULIHAN DATA
-            </h2>
+            <h1 className="font-pixel text-2xl text-[#FFFFFF] mt-0.5">
+              Manajemen User, Audit Log &amp; Reset Demo
+            </h1>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setShowResetConfirm(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#EF4444] text-[#FFFFFF] border-2 border-[#FFFFFF] font-mono text-xs font-bold uppercase hover:bg-[#FACC15] hover:text-[#0A0A0A] transition-colors shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-red-600 text-[#FFFFFF] text-xs font-semibold hover:bg-red-700 transition-colors shrink-0 cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Reset Data Demo</span>
@@ -127,63 +131,63 @@ export function AdminAndAuditModule({
 
       {/* Manajemen Akun User */}
       <WindowFrame
-        title="USER_ACCESS_CONTROL.SYS"
-        subtitle={`${users.length} Akun Terdaftar`}
+        title="Daftar Akun Pengguna"
+        subtitle={`${users.length} Akun Terdaftar di SQLite`}
         headerRight={
           <button
             type="button"
             onClick={() => setShowAddUser(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FACC15] border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>Tambah Akun</span>
           </button>
         }
       >
-        <div className="overflow-x-auto border-2 border-[#0A0A0A]">
+        <div className="overflow-x-auto rounded-xl border border-[#141416]/10">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#0B4F6C] text-[#FFFFFF] font-mono text-xs uppercase border-b-2 border-[#0A0A0A]">
-                <th className="p-3">Nama & Departemen</th>
-                <th className="p-3">Email</th>
-                <th className="p-3">PIN</th>
-                <th className="p-3">Role</th>
-                <th className="p-3">Status</th>
-                <th className="p-3 text-right">Aksi</th>
+              <tr className="bg-[#FFF3EB] text-[#141416] text-xs font-bold border-b border-[#FF6B1A]/20">
+                <th className="p-3.5">Nama &amp; Departemen</th>
+                <th className="p-3.5">Email</th>
+                <th className="p-3.5">PIN</th>
+                <th className="p-3.5">Role</th>
+                <th className="p-3.5">Status</th>
+                <th className="p-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-[#0A0A0A] text-sm">
+            <tbody className="divide-y divide-[#141416]/8 text-sm">
               {users.map((u) => {
                 const isSelf = u.id === currentUser.id;
                 return (
-                  <tr key={u.id} className="bg-[#FFFFFF] hover:bg-slate-50">
-                    <td className="p-3">
-                      <div className="font-semibold text-[#0A0A0A]">{u.name}</div>
-                      <div className="text-xs text-slate-600">{u.department}</div>
+                  <tr key={u.id} className="bg-[#FFFFFF] hover:bg-[#FFF3EB]/45">
+                    <td className="p-3.5">
+                      <div className="font-semibold text-[#141416]">{u.name}</div>
+                      <div className="text-xs text-[#5C5F66]">{u.department}</div>
                     </td>
-                    <td className="p-3 font-mono text-xs">{u.email}</td>
-                    <td className="p-3 font-mono text-xs font-bold">{u.pin}</td>
-                    <td className="p-3 font-mono text-xs font-bold">
+                    <td className="p-3.5 font-mono text-xs">{u.email}</td>
+                    <td className="p-3.5 font-mono text-xs font-bold">{u.pin}</td>
+                    <td className="p-3.5 text-xs font-bold">
                       <span
                         className={
-                          u.role === 'super_admin' ? 'text-[#0B4F6C]' : 'text-[#0A0A0A]'
+                          u.role === 'super_admin' ? 'text-[#FF6B1A]' : 'text-[#141416]'
                         }
                       >
-                        {u.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN SCM'}
+                        {u.role === 'super_admin' ? 'Super Admin' : 'Admin SCM'}
                       </span>
                     </td>
-                    <td className="p-3 font-mono text-xs font-bold">
-                      <span className={u.active ? 'text-[#0B4F6C]' : 'text-[#DC2626]'}>
-                        {u.active ? 'AKTIF' : 'NONAKTIF'}
+                    <td className="p-3.5 text-xs font-bold">
+                      <span className={u.active ? 'text-[#FF6B1A]' : 'text-red-600'}>
+                        {u.active ? 'Aktif' : 'Nonaktif'}
                       </span>
                     </td>
-                    <td className="p-3 text-right whitespace-nowrap">
+                    <td className="p-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled={isSelf}
                           onClick={() => onToggleUserActive(u.id)}
-                          className="px-2.5 py-1 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-[11px] font-bold uppercase hover:bg-[#FACC15] disabled:opacity-40 cursor-pointer"
+                          className="px-3 py-1 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-xs font-semibold hover:border-[#FF6B1A] hover:text-[#FF6B1A] disabled:opacity-40 cursor-pointer"
                         >
                           {u.active ? 'Nonaktifkan' : 'Aktifkan'}
                         </button>
@@ -192,7 +196,7 @@ export function AdminAndAuditModule({
                             type="button"
                             onClick={() => onDeleteUser(u.id)}
                             aria-label={`Hapus ${u.name}`}
-                            className="p-1.5 border-2 border-[#0A0A0A] text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#141416]/15 text-red-600 hover:bg-red-600 hover:text-[#FFFFFF] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -209,12 +213,12 @@ export function AdminAndAuditModule({
 
       {/* Audit Log */}
       <WindowFrame
-        title="AUDIT_LOG_TRAIL.LOG"
+        title="Audit Log Aktivitas Sistem"
         subtitle={`${filteredLogs.length} Catatan Aktivitas`}
         headerRight={
-          <div className="flex items-center gap-2 font-mono text-xs text-[#0B4F6C]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FF6B1A]">
             <History className="w-4 h-4" />
-            <span>Terekam Real-Time</span>
+            <span>Tersimpan di SQLite</span>
           </div>
         }
       >
@@ -224,13 +228,13 @@ export function AdminAndAuditModule({
             value={logSearch}
             onChange={(e) => setLogSearch(e.target.value)}
             placeholder="Filter audit log berdasarkan aktor, aksi, atau kode target..."
-            className="w-full max-w-md px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+            className="w-full max-w-md px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm focus:outline-none focus:border-[#FF6B1A]"
           />
         </div>
 
-        <div className="overflow-x-auto border-2 border-[#0A0A0A] max-h-96 overflow-y-auto">
+        <div className="overflow-x-auto rounded-xl border border-[#141416]/10 max-h-96 overflow-y-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 bg-[#0A0A0A] text-[#FACC15] font-mono text-xs uppercase">
+            <thead className="sticky top-0 bg-[#FFF3EB] text-[#141416] text-xs font-bold border-b border-[#FF6B1A]/20">
               <tr>
                 <th className="p-3 whitespace-nowrap">Waktu</th>
                 <th className="p-3 whitespace-nowrap">Aktor</th>
@@ -239,21 +243,21 @@ export function AdminAndAuditModule({
                 <th className="p-3">Detail Perubahan</th>
               </tr>
             </thead>
-            <tbody className="divide-y border-[#0A0A0A] text-xs">
+            <tbody className="divide-y divide-[#141416]/8 text-xs">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="bg-[#FFFFFF] hover:bg-slate-50">
-                  <td className="p-3 font-mono whitespace-nowrap text-slate-600">
+                <tr key={log.id} className="bg-[#FFFFFF] hover:bg-[#FFF3EB]/35">
+                  <td className="p-3 font-mono whitespace-nowrap text-[#5C5F66]">
                     {formatDateTimeID(log.timestamp)}
                   </td>
                   <td className="p-3 whitespace-nowrap">
-                    <div className="font-semibold text-[#0A0A0A]">{log.actorName}</div>
-                    <div className="font-mono text-[10px] text-[#0B4F6C]">
-                      {log.actorRole === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'}
+                    <div className="font-semibold text-[#141416]">{log.actorName}</div>
+                    <div className="text-[10px] font-semibold text-[#FF6B1A]">
+                      {log.actorRole === 'super_admin' ? 'Super Admin' : 'Admin'}
                     </div>
                   </td>
-                  <td className="p-3 font-mono font-bold whitespace-nowrap">{log.action}</td>
-                  <td className="p-3 font-mono text-[#0B4F6C] whitespace-nowrap">{log.target}</td>
-                  <td className="p-3 text-slate-700">{log.detail}</td>
+                  <td className="p-3 font-semibold whitespace-nowrap">{log.action}</td>
+                  <td className="p-3 font-mono text-[#FF6B1A] whitespace-nowrap">{log.target}</td>
+                  <td className="p-3 text-[#5C5F66]">{log.detail}</td>
                 </tr>
               ))}
             </tbody>
@@ -264,23 +268,23 @@ export function AdminAndAuditModule({
       {/* Modal Tambah User */}
       {showAddUser && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Tambah Akun User Baru"
         >
-          <div className="w-full max-w-md bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#FACC15] border-b-2 border-[#0A0A0A]">
+          <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#FFF3EB] border-b border-[#FF6B1A]/20">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                <h3 className="font-mono text-sm font-bold uppercase">
-                  TAMBAH AKUN ADMIN / SUPER ADMIN
+                <Users className="w-4 h-4 text-[#FF6B1A]" />
+                <h3 className="font-pixel text-base font-bold text-[#141416]">
+                  Tambah Akun Admin / Super Admin
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddUser(false)}
-                className="w-7 h-7 border-2 border-[#0A0A0A] bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#141416]/12 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -288,7 +292,7 @@ export function AdminAndAuditModule({
 
             <form onSubmit={handleCreateUser} className="p-5 space-y-3">
               <div>
-                <label className="block font-mono text-xs font-bold uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Nama Lengkap
                 </label>
                 <input
@@ -296,11 +300,11 @@ export function AdminAndAuditModule({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm"
                 />
               </div>
               <div>
-                <label className="block font-mono text-xs font-bold uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Email Login
                 </label>
                 <input
@@ -309,12 +313,12 @@ export function AdminAndAuditModule({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@lvarscm.id"
-                  className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     PIN (4 Digit)
                   </label>
                   <input
@@ -324,17 +328,17 @@ export function AdminAndAuditModule({
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
                     placeholder="3333"
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-mono text-sm"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Role Akses
                   </label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as UserRole)}
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm bg-[#FFFFFF]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm bg-[#FFFFFF]"
                   >
                     <option value="admin">Admin SCM</option>
                     <option value="super_admin">Super Admin</option>
@@ -342,14 +346,14 @@ export function AdminAndAuditModule({
                 </div>
               </div>
               <div>
-                <label className="block font-mono text-xs font-bold uppercase mb-1">
+                <label className="block text-xs font-semibold text-[#141416] mb-1">
                   Departemen
                 </label>
                 <input
                   type="text"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm"
                 />
               </div>
 
@@ -357,13 +361,13 @@ export function AdminAndAuditModule({
                 <button
                   type="button"
                   onClick={() => setShowAddUser(false)}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#141416]/15 text-xs font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
                 >
                   Simpan Akun
                 </button>
@@ -376,25 +380,26 @@ export function AdminAndAuditModule({
       {/* Modal Konfirmasi Reset Data Demo */}
       {showResetConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141416]/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Konfirmasi Reset Data Demo"
         >
-          <div className="w-full max-w-md bg-[#FFFFFF] border-brutal shadow-brutal rounded-[2px] overflow-hidden">
-            <div className="px-4 py-3 bg-[#EF4444] text-[#FFFFFF] border-b-2 border-[#0A0A0A] font-mono text-sm font-bold uppercase">
-              KONFIRMASI RESET DATA DEMO
+          <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl border border-[#141416]/12 shadow-xl overflow-hidden">
+            <div className="px-5 py-4 bg-red-600 text-[#FFFFFF] font-pixel text-base font-bold">
+              Konfirmasi Reset Database SQLite
             </div>
             <div className="p-5 space-y-4">
-              <p className="text-sm text-slate-800">
-                Seluruh Purchase Order, Pemasok, Kop & Logo, User tambahan, dan Audit Log akan
-                dikembalikan ke data contoh awal. Tindakan ini tidak dapat dibatalkan.
+              <p className="text-sm text-[#5C5F66]">
+                Seluruh Purchase Order, Pemasok, Kop &amp; Logo, User tambahan, dan Audit Log di
+                database SQLite (<code className="font-mono text-xs">data/lvarscm.db</code>) akan
+                dikembalikan ke data contoh awal.
               </p>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowResetConfirm(false)}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#141416]/15 text-xs font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
@@ -404,7 +409,7 @@ export function AdminAndAuditModule({
                     onResetDemoData();
                     setShowResetConfirm(false);
                   }}
-                  className="px-4 py-2 border-2 border-[#0A0A0A] bg-[#EF4444] text-[#FFFFFF] font-mono text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-red-600 text-[#FFFFFF] text-xs font-semibold hover:bg-red-700 cursor-pointer"
                 >
                   Ya, Reset Semua Data
                 </button>

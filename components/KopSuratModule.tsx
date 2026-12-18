@@ -50,7 +50,6 @@ export function KopSuratModule({
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result as string;
-      // Normalize/compress onto canvas so PDF addImage and localStorage are reliable
       const img = new window.Image();
       img.onload = () => {
         const maxDim = 320;
@@ -96,25 +95,35 @@ export function KopSuratModule({
   }).format(new Date());
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div>
+        <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#FF6B1A]">
+          Identitas Dokumen Resmi PDF &amp; Excel
+        </span>
+        <h1 className="font-pixel text-3xl font-bold text-[#141416] mt-0.5">
+          Custom Kop &amp; Logo Laporan
+        </h1>
+      </div>
+
       {!isSuperAdmin && (
-        <div className="p-4 bg-[#FACC15] border-brutal shadow-brutal-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#FFF3EB] border border-[#FF6B1A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <Lock className="w-5 h-5 shrink-0 mt-0.5 text-[#0A0A0A]" />
+            <Lock className="w-5 h-5 shrink-0 mt-0.5 text-[#FF6B1A]" />
             <div>
-              <div className="font-mono text-xs font-bold uppercase">
-                MODE READ-ONLY (AKSES ADMIN SCM)
+              <div className="text-xs font-bold uppercase text-[#FF6B1A]">
+                Mode Read-Only (Akses Admin SCM)
               </div>
-              <p className="text-xs text-[#0A0A0A] mt-0.5">
-                Hanya <strong>Super Admin</strong> yang dapat mengubah Kop & Logo laporan. Anda tetap
-                dapat melihat pratinjau dan mengunduh laporan PDF/Excel menggunakan Kop resmi ini.
+              <p className="text-xs text-[#5C5F66] mt-0.5">
+                Hanya <strong className="text-[#141416]">Super Admin</strong> yang dapat mengubah Kop
+                &amp; Logo laporan. Anda tetap dapat melihat pratinjau dan mengunduh laporan
+                PDF/Excel menggunakan Kop resmi ini.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => onQuickSwitchRole('super_admin')}
-            className="px-3.5 py-2 bg-[#0A0A0A] text-[#FFFFFF] font-mono text-xs font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#0B4F6C] cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-[#EA580C] cursor-pointer"
           >
             Beralih ke Super Admin
           </button>
@@ -125,21 +134,20 @@ export function KopSuratModule({
         {/* Form Konfigurasi Kop & Logo */}
         <div className="lg:col-span-6">
           <WindowFrame
-            title="KONFIGURASI_KOP_LOGO.CFG"
+            title="Pengaturan Kop Surat & Logo"
             subtitle={isSuperAdmin ? 'Mode Edit Super Admin' : 'Pratinjau Read-Only'}
           >
             <form onSubmit={handleSave} className="space-y-4">
-              {/* Upload Logo */}
-              <div className="p-3.5 border-2 border-[#0A0A0A] bg-slate-50 space-y-3">
+              <div className="p-4 rounded-xl bg-[#FFF3EB]/60 border border-[#FF6B1A]/20 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase">
-                    Logo Perusahaan (Base64 Offline)
+                  <span className="text-xs font-bold text-[#141416]">
+                    Logo Perusahaan (Tersimpan di SQLite &amp; Offline Cache)
                   </span>
                   {draft.logoBase64 && isSuperAdmin && (
                     <button
                       type="button"
                       onClick={() => setDraft((prev) => ({ ...prev, logoBase64: '' }))}
-                      className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#DC2626] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Hapus Logo</span>
@@ -148,7 +156,7 @@ export function KopSuratModule({
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 border-2 border-[#0A0A0A] bg-[#FFFFFF] flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="w-20 h-20 rounded-xl border border-[#141416]/15 bg-[#FFFFFF] flex items-center justify-center overflow-hidden shrink-0">
                     {draft.logoBase64 ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -157,7 +165,7 @@ export function KopSuratModule({
                         className="w-full h-full object-contain p-1"
                       />
                     ) : (
-                      <div className="text-center font-mono text-[10px] text-slate-500 p-1">
+                      <div className="text-center font-mono text-[10px] text-[#5C5F66] p-1">
                         TANPA LOGO
                       </div>
                     )}
@@ -176,16 +184,16 @@ export function KopSuratModule({
                       type="button"
                       disabled={!isSuperAdmin}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 border-2 border-[#0A0A0A] bg-[#22D3EE] font-mono text-xs font-bold uppercase disabled:opacity-50 hover:bg-[#FACC15] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold disabled:opacity-50 hover:bg-[#EA580C] transition-colors cursor-pointer"
                     >
                       <ImagePlus className="w-4 h-4" />
                       <span>{draft.logoBase64 ? 'Ganti Logo' : 'Upload Logo'}</span>
                     </button>
-                    <p className="text-xs text-slate-600">
-                      Format PNG/JPG/SVG. Disimpan otomatis ke browser untuk export PDF offline.
+                    <p className="text-xs text-[#5C5F66]">
+                      Format PNG/JPG/SVG. Otomatis disematkan saat export PDF.
                     </p>
                     {uploadError && (
-                      <p className="text-xs font-semibold text-[#DC2626]">{uploadError}</p>
+                      <p className="text-xs font-semibold text-red-600">{uploadError}</p>
                     )}
                   </div>
                 </div>
@@ -193,7 +201,7 @@ export function KopSuratModule({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Nama Perusahaan / Entitas
                   </label>
                   <input
@@ -204,12 +212,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, companyName: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Bidang Usaha / Tagline
                   </label>
                   <input
@@ -219,12 +227,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, tagline: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Alamat Lengkap
                   </label>
                   <textarea
@@ -235,12 +243,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, address: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     No. Telepon / WhatsApp
                   </label>
                   <input
@@ -250,12 +258,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, phone: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-mono text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Email Resmi
                   </label>
                   <input
@@ -265,12 +273,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, email: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     Website
                   </label>
                   <input
@@ -280,12 +288,12 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, website: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                  <label className="block text-xs font-semibold text-[#141416] mb-1">
                     NPWP (Opsional)
                   </label>
                   <input
@@ -295,19 +303,18 @@ export function KopSuratModule({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, npwp: e.target.value }))
                     }
-                    className="w-full px-3 py-2 border-2 border-[#0A0A0A] font-mono text-sm disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 font-mono text-sm disabled:bg-slate-50"
                   />
                 </div>
               </div>
 
-              {/* Pengaturan Tanda Tangan */}
-              <div className="pt-2 border-t-2 border-[#0A0A0A] space-y-3">
-                <div className="font-mono text-xs font-bold uppercase text-[#0B4F6C]">
+              <div className="pt-3 border-t border-[#141416]/10 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#FF6B1A]">
                   Pengaturan Tanda Tangan Bawah PDF
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    <label className="block text-xs font-semibold text-[#141416] mb-1">
                       Kota Terbit
                     </label>
                     <input
@@ -317,11 +324,11 @@ export function KopSuratModule({
                       onChange={(e) =>
                         setDraft((prev) => ({ ...prev, city: e.target.value }))
                       }
-                      className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    <label className="block text-xs font-semibold text-[#141416] mb-1">
                       Jabatan Penandatangan
                     </label>
                     <input
@@ -331,11 +338,11 @@ export function KopSuratModule({
                       onChange={(e) =>
                         setDraft((prev) => ({ ...prev, signerTitle: e.target.value }))
                       }
-                      className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    <label className="block text-xs font-semibold text-[#141416] mb-1">
                       Nama Penanggung Jawab
                     </label>
                     <input
@@ -345,7 +352,7 @@ export function KopSuratModule({
                       onChange={(e) =>
                         setDraft((prev) => ({ ...prev, signerName: e.target.value }))
                       }
-                      className="w-full px-3 py-2 border-2 border-[#0A0A0A] text-sm disabled:bg-slate-100"
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#141416]/15 text-sm disabled:bg-slate-50"
                     />
                   </div>
                 </div>
@@ -356,7 +363,7 @@ export function KopSuratModule({
                   <button
                     type="button"
                     onClick={onResetKop}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border-2 border-[#0A0A0A] bg-[#FFFFFF] font-mono text-xs font-bold uppercase hover:bg-slate-100 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#141416]/15 bg-[#FFFFFF] text-xs font-semibold hover:bg-[#FFF3EB] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Default Kop</span>
@@ -364,13 +371,11 @@ export function KopSuratModule({
 
                   <div className="flex items-center gap-2">
                     {savedNotice && (
-                      <span className="font-mono text-xs font-bold text-[#0B4F6C]">
-                        Tersimpan!
-                      </span>
+                      <span className="text-xs font-semibold text-[#FF6B1A]">Tersimpan!</span>
                     )}
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-5 py-2 border-2 border-[#0A0A0A] bg-[#FACC15] shadow-brutal-sm font-mono text-xs font-bold uppercase hover:bg-[#22D3EE] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
                       <span>Simpan Kop Laporan</span>
@@ -383,16 +388,16 @@ export function KopSuratModule({
         </div>
 
         {/* Live Preview Window */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6">
           <WindowFrame
-            title="LIVE_PREVIEW_KOP_SURAT.PDF"
+            title="Live Preview Kop Surat"
             subtitle="Pratinjau Dokumen Resmi"
             headerRight={
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={onExportExcel}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 border-2 border-[#0A0A0A] bg-[#22D3EE] font-mono text-[11px] font-bold uppercase hover:bg-[#FACC15] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3EB] text-[#FF6B1A] text-xs font-semibold hover:bg-[#FF6B1A] hover:text-white transition-colors cursor-pointer"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   <span>Excel</span>
@@ -400,7 +405,7 @@ export function KopSuratModule({
                 <button
                   type="button"
                   onClick={onExportPDF}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 border-2 border-[#0A0A0A] bg-[#FACC15] font-mono text-[11px] font-bold uppercase hover:bg-[#22D3EE] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FF6B1A] text-[#FFFFFF] text-xs font-semibold hover:bg-[#EA580C] transition-colors cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>PDF</span>
@@ -408,9 +413,7 @@ export function KopSuratModule({
               </div>
             }
           >
-            {/* Paper Simulation */}
-            <div className="border-2 border-[#0A0A0A] bg-[#FFFFFF] p-5 sm:p-6 shadow-brutal-sm space-y-6">
-              {/* Kop Header */}
+            <div className="rounded-xl border border-[#141416]/12 bg-[#FFFFFF] p-6 shadow-xs space-y-6">
               <div>
                 <div className="flex items-start gap-4">
                   {draft.logoBase64 ? (
@@ -418,11 +421,11 @@ export function KopSuratModule({
                     <img
                       src={draft.logoBase64}
                       alt="Preview Logo"
-                      className="w-16 h-16 object-contain border border-slate-200 shrink-0"
+                      className="w-16 h-16 object-contain border border-slate-200 rounded-lg shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-16 bg-[#0B4F6C] border-2 border-[#0A0A0A] flex flex-col items-center justify-center shrink-0">
-                      <div className="w-10 h-3 bg-[#FACC15] mb-1" />
+                    <div className="w-16 h-16 rounded-xl bg-[#FF6B1A] flex flex-col items-center justify-center shrink-0">
+                      <div className="w-10 h-3 bg-[#FFF3EB] rounded-xs mb-1" />
                       <span className="font-mono text-[10px] font-bold text-[#FFFFFF]">
                         LVAR
                       </span>
@@ -430,16 +433,16 @@ export function KopSuratModule({
                   )}
 
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="font-display text-base sm:text-lg tracking-tight text-[#0A0A0A] uppercase">
+                    <div className="text-base sm:text-lg font-bold tracking-tight text-[#141416] uppercase">
                       {draft.companyName || 'NAMA PERUSAHAAN'}
                     </div>
-                    <div className="font-sans text-xs font-bold text-[#0B4F6C]">
+                    <div className="text-xs font-bold text-[#FF6B1A]">
                       {draft.tagline || 'Bidang Usaha / Tagline'}
                     </div>
-                    <div className="text-[11px] text-slate-700 leading-snug">
+                    <div className="text-[11px] text-[#5C5F66] leading-snug">
                       {draft.address || 'Alamat lengkap perusahaan'}
                     </div>
-                    <div className="text-[11px] text-slate-600 font-mono">
+                    <div className="text-[11px] text-[#5C5F66] font-mono">
                       {[
                         draft.phone && `Telp: ${draft.phone}`,
                         draft.email && `Email: ${draft.email}`,
@@ -452,30 +455,28 @@ export function KopSuratModule({
                   </div>
                 </div>
 
-                {/* Double Divider */}
                 <div className="mt-3 space-y-0.5">
-                  <div className="h-[3px] bg-[#0A0A0A]" />
-                  <div className="h-[1px] bg-[#0B4F6C]" />
+                  <div className="h-[2.5px] bg-[#2B1408]" />
+                  <div className="h-[1px] bg-[#FF6B1A]" />
                 </div>
               </div>
 
-              {/* Sample Document Body */}
               <div className="space-y-2">
-                <div className="font-bold text-xs uppercase text-[#0A0A0A]">
+                <div className="font-bold text-xs uppercase text-[#141416]">
                   LAPORAN RESMI MANAJEMEN RANTAI PASOK (LvarScm ERP)
                 </div>
-                <div className="text-[11px] text-slate-600 font-mono">
+                <div className="text-[11px] text-[#5C5F66] font-mono">
                   Dicetak: {formattedToday} | Oleh: {currentUser.name} (
                   {currentUser.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'})
                 </div>
-                <div className="border border-[#0A0A0A] overflow-hidden mt-2">
-                  <div className="bg-[#0B4F6C] text-[#FFFFFF] px-3 py-1.5 font-mono text-[10px] font-bold grid grid-cols-4 gap-2">
+                <div className="rounded-lg border border-[#141416]/15 overflow-hidden mt-2">
+                  <div className="bg-[#FF6B1A] text-[#FFFFFF] px-3 py-1.5 font-mono text-[10px] font-bold grid grid-cols-4 gap-2">
                     <span>NO. PO</span>
                     <span>PEMASOK</span>
                     <span>STATUS</span>
                     <span className="text-right">NILAI</span>
                   </div>
-                  <div className="px-3 py-2 font-mono text-[10px] grid grid-cols-4 gap-2 border-t border-[#0A0A0A]">
+                  <div className="px-3 py-2 font-mono text-[10px] grid grid-cols-4 gap-2 border-t border-[#141416]/10">
                     <span>PO-2026-1041</span>
                     <span className="truncate">PT Krakatau Baja</span>
                     <span>Diterima</span>
@@ -484,9 +485,8 @@ export function KopSuratModule({
                 </div>
               </div>
 
-              {/* Signature Block Preview */}
               <div className="flex justify-end pt-4">
-                <div className="w-56 text-xs text-[#0A0A0A]">
+                <div className="w-56 text-xs text-[#141416]">
                   <div>
                     {draft.city || 'Jakarta'}, {formattedToday}
                   </div>
@@ -494,7 +494,7 @@ export function KopSuratModule({
                     {draft.signerTitle || 'Head of Supply Chain & Logistics'}
                   </div>
                   <div className="h-12" />
-                  <div className="border-t border-[#0A0A0A] pt-1 font-bold">
+                  <div className="border-t border-[#141416] pt-1 font-bold">
                     {draft.signerName || 'Penanggung Jawab'}
                   </div>
                 </div>

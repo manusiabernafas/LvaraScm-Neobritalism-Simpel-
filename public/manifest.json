@@ -2,13 +2,13 @@
   "id": "/",
   "name": "LvarScm — ERP Supply Chain Management",
   "short_name": "LvarScm",
-  "description": "Aplikasi web ERP Supply Chain Management berbasis PWA dengan analitik rantai pasok, PO, vendor, serta export Excel & PDF berkop surat.",
+  "description": "Aplikasi web ERP Supply Chain Management berbasis PWA & SQLite dengan analitik rantai pasok, PO, vendor, serta export Excel & PDF berkop surat.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0A0A0A",
-  "background_color": "#0B4F6C",
+  "theme_color": "#FF6B1A",
+  "background_color": "#FAFAFC",
   "lang": "id",
   "icons": [
     {
